@@ -1,0 +1,54 @@
+name: microservices
+
+services:
+  backend:
+    # 4.1 образ собираем из dockerfile бэкенда
+    build:
+      context: ${BACKEND_PATH:-../backend}
+      dockerfile: Dockerfile
+    image: backend:${BACKEND_VERSION:-2.0}
+    container_name: backend
+    environment:
+      DATA_FILE: /app/data/data.txt
+    # 4.2 data.txt лежит на хосте
+    volumes:
+      - ${BACKEND_DATA_DIR:-./backend-data}:/app/data
+    # 4.3 порт наружу не пробрасываем
+    expose:
+      - "8080"
+    networks:
+      - app-net
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    # 4.5 автоперезапуск
+    restart: always
+
+  frontend:
+    # 4.1 образ собираем из dockerfile фронтенда
+    build:
+      context: ${FRONTEND_PATH:-../frontend}
+      dockerfile: Dockerfile
+    image: frontend:${FRONTEND_VERSION:-2.0}
+    container_name: frontend
+    environment:
+      BACKEND_URL: http://backend:8080
+    ports:
+      - "${FRONTEND_PORT:-8081}:8081"
+    networks:
+      - app-net
+    # 4.4 стартует после бэкенда
+    depends_on:
+      backend:
+        condition: service_healthy
+        restart: true
+    restart: always
+
+# 4.3 общая сеть для контейнеров
+networks:
+  app-net:
+    name: app-net
+    driver: bridge

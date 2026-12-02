@@ -1,0 +1,55 @@
+---
+- name: Check Docker installation
+  ansible.builtin.command: docker --version
+  changed_when: false
+  tags:
+    - deploy
+
+- name: Check Docker Compose installation
+  ansible.builtin.command: docker compose version
+  changed_when: false
+  tags:
+    - deploy
+
+- name: Clone backend source
+  ansible.builtin.git:
+    repo: https://github.com/murnikan/backend.git
+    dest: "{{ playbook_dir }}/../backend"
+    version: main
+    update: true
+  tags:
+    - deploy
+
+- name: Clone frontend source
+  ansible.builtin.git:
+    repo: https://github.com/murnikan/frontend.git
+    dest: "{{ playbook_dir }}/../frontend"
+    version: main
+    update: true
+  tags:
+    - deploy
+
+- name: Start microservices with Docker Compose
+  ansible.builtin.command:
+    cmd: docker compose up -d --build
+    chdir: "{{ playbook_dir }}/.."
+  environment:
+    BACKEND_PATH: ./backend
+    FRONTEND_PATH: ./frontend
+    FRONTEND_PORT: "8082"
+  tags:
+    - start
+
+- name: Stop microservices
+  ansible.builtin.command:
+    cmd: docker compose down
+    chdir: "{{ playbook_dir }}/.."
+  environment:
+    BACKEND_PATH: ./backend
+    FRONTEND_PATH: ./frontend
+    FRONTEND_PORT: "8082"
+  tags:
+    - stop
+    - never
+
+

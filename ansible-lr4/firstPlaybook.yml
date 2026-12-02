@@ -1,0 +1,6 @@
+---
+- name: Deploy and manage microservices
+  hosts: remote_node
+  gather_facts: false
+  roles:
+    - role1

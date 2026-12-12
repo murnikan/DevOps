@@ -1,0 +1,29 @@
+- name: docker compose up
+  ansible.builtin.command:
+    cmd: docker compose up -d --build --wait
+    chdir: "{{ project_dir }}/DevOps"
+  environment:
+    FRONTEND_PORT: "{{ frontend_port | string }}"
+  register: compose_up
+  changed_when: "'Started' in compose_up.stderr or 'Created' in compose_up.stderr"
+
+- name: Wait for the frontend and backend API
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ frontend_port }}/api/data"
+    status_code: 200
+    use_proxy: false
+  register: api_response
+  until: api_response.status | default(0) == 200
+  retries: 30
+  delay: 2
+
+- name: docker compose ps
+  ansible.builtin.command:
+    cmd: docker compose ps
+    chdir: "{{ project_dir }}/DevOps"
+  register: compose_ps
+  changed_when: false
+
+- name: show containers
+  ansible.builtin.debug:
+    var: compose_ps.stdout_lines

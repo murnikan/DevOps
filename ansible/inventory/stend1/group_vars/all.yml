@@ -1,0 +1,15 @@
+project_dir: /opt/microservices
+service_version: v2.0-docker
+devops_version: fix/lr3
+frontend_port: 8082
+
+repos:
+  - name: frontend
+    url: https://github.com/murnikan/frontend.git
+    version: "{{ service_version }}"
+  - name: backend
+    url: https://github.com/murnikan/backend.git
+    version: "{{ service_version }}"
+  - name: DevOps
+    url: https://github.com/murnikan/DevOps.git
+    version: "{{ devops_version }}"

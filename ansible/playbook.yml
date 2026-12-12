@@ -1,0 +1,5 @@
+- name: microservices
+  hosts: nodes
+  become: true
+  roles:
+    - microservices

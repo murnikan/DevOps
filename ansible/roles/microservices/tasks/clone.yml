@@ -1,0 +1,15 @@
+- name: create project dir
+  ansible.builtin.file:
+    path: "{{ project_dir }}"
+    state: directory
+    mode: "0755"
+
+# репозитории рядом, как ждет docker-compose.yml
+- name: clone repos
+  ansible.builtin.git:
+    repo: "{{ item.url }}"
+    dest: "{{ project_dir }}/{{ item.name }}"
+    version: "{{ item.version }}"
+  loop: "{{ repos }}"
+  loop_control:
+    label: "{{ item.name }} @ {{ item.version }}"

@@ -1,0 +1,17 @@
+# раскатка: docker + клонирование репозиториев
+- name: install docker
+  ansible.builtin.import_tasks: docker.yml
+  tags: deploy
+
+- name: clone repos
+  ansible.builtin.import_tasks: clone.yml
+  tags: deploy
+
+# старт и стоп через compose
+- name: start containers
+  ansible.builtin.import_tasks: start.yml
+  tags: start
+
+- name: stop containers
+  ansible.builtin.import_tasks: stop.yml
+  tags: [stop, never]

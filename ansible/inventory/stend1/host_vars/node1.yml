@@ -1,0 +1,3 @@
+# Адрес и пользователь Ubuntu задаются переменными LAB_HOST и LAB_USER.
+ansible_host: "{{ lookup('env', 'LAB_HOST') | default('192.168.56.10', true) }}"
+ansible_user: "{{ lookup('env', 'LAB_USER') | default('user', true) }}"

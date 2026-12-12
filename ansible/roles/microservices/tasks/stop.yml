@@ -1,0 +1,9 @@
+# данные в backend-data остаются
+- name: docker compose down
+  ansible.builtin.command:
+    cmd: docker compose down
+    chdir: "{{ project_dir }}/DevOps"
+  environment:
+    FRONTEND_PORT: "{{ frontend_port | string }}"
+  register: compose_down
+  changed_when: "'Removed' in compose_down.stderr"
